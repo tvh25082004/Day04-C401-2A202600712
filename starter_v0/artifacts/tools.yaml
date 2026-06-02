@@ -116,3 +116,24 @@ tools:
         max_pages: {type: integer, default: 5, description: "Số trang"}
         max_chars: {type: integer, default: 8000, description: "Số ký tự"}
       required: [arxiv_url]
+
+  # ---------------- Team bonus tools ----------------
+  - name: wikipedia
+    description: "Tìm bài viết trên Wikipedia cho kiến thức nền tảng (encyclopedic)."
+    parameters:
+      type: object
+      properties:
+        query: {type: string, default: "", description: "Từ khóa"}
+        lang: {type: string, enum: [auto, vi, en], default: "auto", description: "Ngôn ngữ"}
+        max_results: {type: integer, default: 3, description: "Số kết quả"}
+      required: [query]
+
+  - name: youtube_search
+    description: "Tìm video YouTube (qua Invidious) theo từ khóa."
+    parameters:
+      type: object
+      properties:
+        query: {type: string, default: "", description: "Từ khóa"}
+        max_results: {type: integer, default: 5, description: "Số kết quả"}
+        sort_by: {type: string, enum: [relevance, date, views, rating], default: "relevance", description: "Sắp xếp"}
+      required: [query]

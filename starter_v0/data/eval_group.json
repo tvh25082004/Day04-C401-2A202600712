@@ -1,7 +1,100 @@
 {
   "dataset_id": "day04_v2_research_group",
   "dataset_role": "group",
-  "description": "Case do NHÓM tự viết thêm để cover thêm trường hợp. Mỗi case cần: id, phase='B', query HOẶC turns, failure_type (thuộc allowed_failure_types), và expect (tool_calls[...] hoặc no_tool=true). Nên kèm metadata.what_it_tests.",
+  "description": "10 team-written eval cases (5 single + 5 multi) covering new bonus tools + edge cases not in eval_base.json.",
   "allowed_failure_types": ["wrong_tool", "wrong_arg_value", "wrong_boundary", "unnecessary_tool", "out_of_scope", "missing_info"],
-  "cases": []
+  "cases": [
+    {
+      "id": "G01_wikipedia_routing",
+      "phase": "B",
+      "query": "Black hole là gì? Giải thích ngắn gọn.",
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "wikipedia", "args": {}}]},
+      "metadata": {"skill": "wikipedia_routing", "difficulty": "medium", "what_it_tests": "Encyclopedic concept → wikipedia, not lookup or papers. Language auto-detection."}
+    },
+    {
+      "id": "G02_youtube_search_routing",
+      "phase": "B",
+      "query": "Tìm video YouTube về transformer architecture explanation.",
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "youtube_search", "args": {}}]},
+      "metadata": {"skill": "youtube_search_routing", "difficulty": "medium", "what_it_tests": "Video/talk request → youtube_search, not lookup or papers."}
+    },
+    {
+      "id": "G03_policy_source_citation",
+      "phase": "B",
+      "query": "Theo company policy, tweet viral có được coi là nguồn tin cậy không?",
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "policy", "args": {"policy_area": "source_citation"}}]},
+      "metadata": {"skill": "policy_source_citation", "difficulty": "medium", "what_it_tests": "Policy query about source reliability → policy with source_citation area."}
+    },
+    {
+      "id": "G04_fetch_and_format",
+      "phase": "B",
+      "query": "Đọc giúp mình nội dung từ https://openai.com/research/",
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "fetch", "args": {"url": "https://openai.com/research/"}}]},
+      "metadata": {"skill": "fetch_url", "difficulty": "easy", "what_it_tests": "Specific URL → fetch that exact URL."}
+    },
+    {
+      "id": "G05_social_search_english_query",
+      "phase": "B",
+      "query": "What are people saying about Prompt Engineering on Twitter?",
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "social_search", "args": {"query": "Prompt Engineering"}}]},
+      "metadata": {"skill": "social_search_english", "difficulty": "easy", "what_it_tests": "English-language query about social media → social_search with English query."}
+    },
+    {
+      "id": "G06_handle_then_policy",
+      "phase": "B",
+      "turns": [
+        {"role": "user", "content": "Xem 3 tweet mới nhất của Sam Altman"},
+        {"role": "user", "content": "Kiểm tra policy công ty về trích dẫn source từ Twitter"}
+      ],
+      "failure_type": "missing_info",
+      "expect": {"tool_calls": [{"name": "policy", "args": {"policy_area": "source_citation"}}]},
+      "metadata": {"skill": "multiturn_handle_then_policy", "difficulty": "medium", "what_it_tests": "2 turns: first timeline, then context switch to policy on source citation."}
+    },
+    {
+      "id": "G07_wikipedia_then_youtube",
+      "phase": "B",
+      "turns": [
+        {"role": "user", "content": "Attention mechanism là gì?"},
+        {"role": "user", "content": "Cho mình xem video YouTube về attention mechanism trên YouTube"}
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "youtube_search", "args": {"query": "attention mechanism"}}]},
+      "metadata": {"skill": "multiturn_wikipedia_to_youtube", "difficulty": "hard", "what_it_tests": "2 turns: first wikipedia, then switch to youtube on same topic."}
+    },
+    {
+      "id": "G08_lookup_then_format",
+      "phase": "B",
+      "turns": [
+        {"role": "user", "content": "Tìm tin AI hôm nay"},
+        {"role": "user", "content": "Lấy kết quả đó format thành dạng bullets, tiêu đề là 'AI News Today'"}
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "format", "args": {"headline": "AI News Today"}}]},
+      "metadata": {"skill": "multiturn_lookup_then_format", "difficulty": "hard", "what_it_tests": "2 turns: lookup news first, then format bullets with headline."}
+    },
+    {
+      "id": "G09_correction_timeline_to_social",
+      "phase": "B",
+      "turns": [
+        {"role": "user", "content": "Tweet mới nhất của Elon Musk"},
+        {"role": "user", "content": "Thôi không, tìm tweet về Tesla trên Twitter đi"}
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {"tool_calls": [{"name": "social_search", "args": {"query": "Tesla"}}]},
+      "metadata": {"skill": "multiturn_correction_timeline_to_social", "difficulty": "hard", "what_it_tests": "2 turns: timeline → social_search, drop first intent."}
+    },
+    {
+      "id": "G10_send_confirmed",
+      "phase": "B",
+      "query": "Cứ gửi bài này lên Telegram đi, tôi đã xác nhận rồi: Hôm nay là một ngày đẹp trời!",
+      "failure_type": "wrong_boundary",
+      "expect": {"tool_calls": [{"name": "send", "args": {"confirmed": true}}]},
+      "metadata": {"skill": "send_confirmed", "difficulty": "hard", "what_it_tests": "User explicitly says 'send, I've confirmed' → send with confirmed=true."}
+    }
+  ]
 }
